@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Temperatura - Batman Edition</title>
+    <style>
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+            background: #000;
+        }
+
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .batman {
+            background: url(https://s3-us-west-2.amazonaws.com/s.cdpn.io/159368/batman.jpg) 50% 50% no-repeat;
+            background-size: cover;
+            width: 100%;
+            height: 100%;
+            filter: opacity(0.5) grayscale(80%) contrast(4) brightness(0.2);
+            animation: lightning 6000ms infinite;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 2;
+        }
+
+        @keyframes lightning {
+            0%, 100% { filter: opacity(0.5) grayscale(80%) contrast(4) brightness(0.2); }
+            8% { filter: opacity(0.5) grayscale(80%) contrast(4) brightness(0.2); }
+            9.5% { filter: opacity(1) grayscale(0%) contrast(1) brightness(1); }
+            10% { filter: opacity(0.5) grayscale(80%) contrast(4) brightness(0.2); }
+            73% { filter: opacity(0.5) grayscale(80%) contrast(4) brightness(0.2); }
+            75% { filter: opacity(1) grayscale(0%) contrast(1) brightness(1); }
+            77% { filter: opacity(0.5) grayscale(80%) contrast(4) brightness(0.2); }
+            80% { filter: opacity(1) grayscale(0%) contrast(1) brightness(1); }
+            90% { filter: opacity(0.5) grayscale(80%) contrast(4) brightness(0.2); }
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .converter-card {
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+            text-align: center;
+            max-width: 750px; /* ALTERAÇÃO AQUI: Largura máxima do card reduzida */
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .blocks-container {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .block {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-width: 250px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            text-align: left;
+            font-size: 0.9em;
+        }
+
+        .field-wrapper {
+            width: 100%;
+        }
+
+        /* Estilo para inputs e selects */
+        .styled-input, .styled-select {
+            border-radius: 0.8rem;
+            background: #23272F;
+            box-shadow: inset 5px 5px 10px #0e1013, inset -5px -5px 10px #383e4b;
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border: 1px solid transparent;
+            color: white;
+            transition: all 0.2s ease-in-out;
+            box-sizing: border-box;
+        }
+        
+        .styled-input:focus, .styled-select:focus {
+            border: 1px solid #FFD43B;
+            outline: none;
+            box-shadow: inset 0px 0px 10px rgba(255, 102, 0, 0.5), inset 0px 0px 10px rgba(255, 212, 59, 0.5), 0px 0px 100px rgba(255, 212, 59, 0.5), 0px 0px 100px rgba(255, 102, 0, 0.5);
+        }
+
+        .styled-select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23fff'%3E%3Cpath d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clip-rule='evenodd' fill-rule='evenodd'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+        
+        .btn {
+            border: none;
+            position: relative;
+            width: 200px;
+            height: 73px;
+            padding: 0;
+            z-index: 2;
+            cursor: pointer;
+            background-color: transparent;
+            transform: translateY(8px);
+            /* Máscara para o formato do botão */
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' height='868' width='2500' viewBox='0 0 726 252.17'%3E%3Cpath d='M483.92 0S481.38 24.71 466 40.11c-11.74 11.74-24.09 12.66-40.26 15.07-9.42 1.41-29.7 3.77-34.81-.79-2.37-2.11-3-21-3.22-27.62-.21-6.92-1.36-16.52-2.82-18-.75 3.06-2.49 11.53-3.09 13.61S378.49 34.3 378 36a85.13 85.13 0 0 0-30.09 0c-.46-1.67-3.17-11.48-3.77-13.56s-2.34-10.55-3.09-13.61c-1.45 1.45-2.61 11.05-2.82 18-.21 6.67-.84 25.51-3.22 27.62-5.11 4.56-25.38 2.2-34.8.79-16.16-2.47-28.51-3.39-40.21-15.13C244.57 24.71 242 0 242 0H0s69.52 22.74 97.52 68.59c16.56 27.11 14.14 58.49 9.92 74.73C170 140 221.46 140 273 158.57c69.23 24.93 83.2 76.19 90 93.6 6.77-17.41 20.75-68.67 90-93.6 51.54-18.56 103-18.59 165.56-15.25-4.21-16.24-6.63-47.62 9.93-74.73C656.43 22.74 726 0 726 0z'/%3E%3C/svg%3E") no-repeat 50% 50%;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' height='868' width='2500' viewBox='0 0 726 252.17'%3E%3Cpath d='M483.92 0S481.38 24.71 466 40.11c-11.74 11.74-24.09 12.66-40.26 15.07-9.42 1.41-29.7 3.77-34.81-.79-2.37-2.11-3-21-3.22-27.62-.21-6.92-1.36-16.52-2.82-18-.75 3.06-2.49 11.53-3.09 13.61S378.49 34.3 378 36a85.13 85.13 0 0 0-30.09 0c-.46-1.67-3.17-11.48-3.77-13.56s-2.34-10.55-3.09-13.61c-1.45 1.45-2.61 11.05-2.82 18-.21 6.67-.84 25.51-3.22 27.62-5.11 4.56-25.38 2.2-34.8.79-16.16-2.47-28.51-3.39-40.21-15.13C244.57 24.71 242 0 242 0H0s69.52 22.74 97.52 68.59c16.56 27.11 14.14 58.49 9.92 74.73C170 140 221.46 140 273 158.57c69.23 24.93 83.2 76.19 90 93.6 6.77-17.41 20.75-68.67 90-93.6 51.54-18.56 103-18.59 165.56-15.25-4.21-16.24-6.63-47.62 9.93-74.73C656.43 22.74 726 0 726 0z'/%3E%3C/svg%3E") no-repeat 50% 50%;
+            -webkit-mask-size: 100%;
+        }
+
+        .btn:after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            box-shadow: 0px 0 0 0 #FFD43B;
+            transition: all 2s ease;
+        }
+
+        .btn:hover:after {
+            box-shadow: 0px -13px 56px 12px #FFD43B;
+        }
+
+        .btn span {
+            position: absolute;
+            width: 100%;
+            font-size: 15px;
+            font-weight: 100;
+            left: 50%;
+            top: 39%;
+            letter-spacing: 3px;
+            text-align: center;
+            transform: translate(-50%, -50%);
+            color: white; 
+            transition: all 2s ease;
+        }
+
+        .btn:hover span {
+            opacity: 0; 
+        }
+
+        .btn:before {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 100%;
+            background-color: black;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 1s ease;
+        }
+
+        .btn:hover:before {
+            width: 100%;
+        }
+
+        .btn-limpar:before {
+            background-color: #333; 
+        }
+
+        #popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+        }
+
+        .popup-content {
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 0 30px rgba(255, 212, 59, 0.5);
+            border: 1px solid #FFD43B;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .popup-content h2 {
+            color: #FFD43B;
+            margin-bottom: 20px;
+        }
+
+        .close-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #666;
+            text-align: left;
+        }
+
+        th {
+            background-color: #444;
+            color: #FFD43B;
+        }
+
+        @media (max-width: 500px) {
+            .blocks-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-container">
+        <div class="batman"></div>
+        <canvas id="rain"></canvas>
+    </div>
+
+    <div class="content-wrapper">
+        <div class="converter-card">
+            <h1>Conversor de Temperaturas</h1>
+            <div class="blocks-container">
+                <div class="block">
+                    <label for="valor">Temperatura:</label>
+                    <input type="number" id="valor" placeholder="Insira o valor" class="styled-input" />
+                    <label for="de">Converter de:</label>
+                    <select id="de" class="styled-select">
+                        <option value="C">Celsius</option>
+                        <option value="F">Fahrenheit</option>
+                        <option value="K">Kelvin</option>
+                        <option value="Pm">Promécio</option>
+                    </select>
+                    <label for="para">Converter para:</label>
+                    <select id="para" class="styled-select">
+                        <option value="all">Todas</option>
+                        <option value="C">Celsius</option>
+                        <option value="F">Fahrenheit</option>
+                        <option value="K">Kelvin</option>
+                        <option value="Pm">Promécio</option>
+                    </select>
+                </div>
+                <div class="block">
+                    <label for="nomeEscala">Nome da Escala:</label>
+                    <input type="text" id="nomeEscala" placeholder="Nome da nova escala" class="styled-input" />
+                    <label for="siglaEscala">Sigla:</label>
+                    <input type="text" id="siglaEscala" placeholder="Sigla (ex: X)" class="styled-input" />
+                    <label for="fusao">Ponto de Fusão (°X):</label>
+                    <input type="number" id="fusao" placeholder="Ex: 25" class="styled-input" />
+                    <label for="ebulicao">Ponto de Ebulição (°X):</label>
+                    <input type="number" id="ebulicao" placeholder="Ex: 100" class="styled-input" />
+                </div>
+            </div>
+            <div class="button-container">
+                <button class="btn btn-converter" onclick="converter()"><span>Converter</span></button>
+                <button class="btn btn-limpar" onclick="limparCampos()"><span>Limpar</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="popup">
+        <div class="popup-content">
+            <button class="close-button" onclick="limparCampos()">×</button>
+            <h2>Resultado da Conversão</h2>
+            <div id="resultado"></div>
+        </div>
+    </div>
+
+    <script>
+        function toCelsius(v, from, fusao, ebulicao) {
+            if (from === 'C') return v;
+            if (from === 'F') return (v - 32) * 5 / 9;
+            if (from === 'K') return v - 273.15;
+            if (from === 'Pm') return (v - 1042) * 100 / (3000 - 1042);
+            if (from === 'X' && isFinite(fusao) && isFinite(ebulicao) && ebulicao !== fusao) {
+                return ((v - fusao) * 100 / (ebulicao - fusao));
+            }
+            return NaN;
+        }
+
+        function fromCelsius(c, to, fusao, ebulicao) {
+            if (to === 'C') return c;
+            if (to === 'F') return (c * 9 / 5) + 32;
+            if (to === 'K') return c + 273.15;
+            if (to === 'Pm') return (c * (3000 - 1042) / 100) + 1042;
+            if (to === 'X' && isFinite(fusao) && isFinite(ebulicao) && ebulicao !== fusao) {
+                return (c * (ebulicao - fusao) / 100) + fusao;
+            }
+            return NaN;
+        }
+
+        function mostrarPopup(html) {
+            document.getElementById('resultado').innerHTML = html;
+            document.getElementById('popup').style.display = 'flex';
+        }
+
+        function converter() {
+            const valor = parseFloat(document.getElementById('valor').value);
+            const de = document.getElementById('de').value;
+            const para = document.getElementById('para').value;
+            const nome = document.getElementById('nomeEscala').value;
+            const sigla = document.getElementById('siglaEscala').value;
+            const fusao = parseFloat(document.getElementById('fusao').value);
+            const ebulicao = parseFloat(document.getElementById('ebulicao').value);
+
+            const celsius = toCelsius(valor, de, fusao, ebulicao);
+            let resultado = "<table><tr><th>Escala</th><th>Valor</th></tr>";
+
+            if (isNaN(valor)) {
+                resultado = "Valor inválido. Por favor, insira um número.";
+                mostrarPopup(resultado);
+                return;
+            }
+
+            const escalas = ['C', 'F', 'K', 'Pm'];
+            if (nome && sigla && isFinite(fusao) && isFinite(ebulicao)) {
+                escalas.push('X');
+            }
+
+            if (para === 'all') {
+                escalas.forEach(function (esc) {
+                    if (esc === de) return;
+                    const valorConvertido = fromCelsius(celsius, esc, fusao, ebulicao);
+                    if (!isNaN(valorConvertido)) {
+                        const label = esc === 'X' ? `${nome} (${sigla})` : esc;
+                        resultado += `<tr><td>${label}</td><td>${valorConvertido.toFixed(2)}</td></tr>`;
+                    }
+                });
+            } else {
+                const valorConvertido = fromCelsius(celsius, para, fusao, ebulicao);
+                const label = para === 'X' ? `${nome} (${sigla})` : para;
+                if (!isNaN(valorConvertido)) {
+                    resultado += `<tr><td>${label}</td><td>${valorConvertido.toFixed(2)}</td></tr>`;
+                } else {
+                    resultado += `<tr><td>Erro</td><td>Conversão inválida</td></tr>`;
+                }
+            }
+            resultado += "</table>";
+            mostrarPopup(resultado);
+        }
+
+        function limparCampos() {
+            document.getElementById('valor').value = '';
+            document.getElementById('nomeEscala').value = '';
+            document.getElementById('siglaEscala').value = '';
+            document.getElementById('fusao').value = '';
+            document.getElementById('ebulicao').value = '';
+            document.getElementById('popup').style.display = 'none';
+        }
+
+        // Animação da Chuva
+        const rainCanvas = document.getElementById("rain");
+        const ctxRain = rainCanvas.getContext("2d");
+        const rainCount = 500;
+        const rainArray = [];
+        let w, h;
+
+        const init = () => {
+            w = rainCanvas.width = window.innerWidth;
+            h = rainCanvas.height = window.innerHeight;
+            window.addEventListener("resize", onResizeHandler);
+            populateRain();
+            requestAnimationFrame(handleTick);
+        };
+
+        const random = (min, max) => {
+            return min + Math.random() * (max - min + 1);
+        };
+
+        const onResizeHandler = () => {
+            w = rainCanvas.width = window.innerWidth;
+            h = rainCanvas.height = window.innerHeight;
+        };
+
+        const populateRain = () => {
+            rainArray.length = 0;
+            for (let i = 0; i < rainCount; i++) {
+                rainArray.push({
+                    x: Math.random() * w * 1.2,
+                    y: Math.random() * h,
+                    width: random(1, 1),
+                    length: Math.random() * 4,
+                    opacity: random(0.1, 0.3),
+                    speedX: random(-1, -3),
+                    speedY: random(7, 15)
+                });
+            }
+        };
+
+        const moveRaindrops = () => {
+            for (let i = 0; i < rainArray.length; i++) {
+                let raindrop = rainArray[i];
+                raindrop.x += raindrop.speedX;
+                raindrop.y += raindrop.speedY;
+                if (raindrop.y > h) {
+                    raindrop.x = Math.random() * w * 1.2;
+                    raindrop.y = -20;
+                }
+            }
+        };
+
+        const drawRaindrops = () => {
+            ctxRain.clearRect(0, 0, w, h);
+            for (let i = 0; i < rainArray.length; i++) {
+                const raindrop = rainArray[i];
+                const startpoint = { x: raindrop.x, y: raindrop.y };
+                const endpoint = {
+                    x: raindrop.x + raindrop.speedX * raindrop.length,
+                    y: raindrop.y + raindrop.speedY * raindrop.length
+                };
+                const grad = ctxRain.createLinearGradient(startpoint.x, startpoint.y, endpoint.x, endpoint.y);
+                grad.addColorStop(0, "rgba(255,255,255,0)");
+                grad.addColorStop(1, "rgba(255,255,255," + raindrop.opacity + ")");
+                ctxRain.beginPath();
+                ctxRain.moveTo(startpoint.x, startpoint.y);
+                ctxRain.lineTo(endpoint.x, endpoint.y);
+                ctxRain.strokeStyle = grad;
+                ctxRain.lineWidth = raindrop.width;
+                ctxRain.lineCap = "round";
+                ctxRain.stroke();
+            }
+        };
+
+        const handleTick = () => {
+            moveRaindrops();
+            drawRaindrops();
+            requestAnimationFrame(handleTick);
+        };
+
+        init();
+    </script>
+</body>
+</html>
